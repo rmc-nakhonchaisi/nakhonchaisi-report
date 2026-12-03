@@ -3234,7 +3234,7 @@ window.__dataReady.then(data => {
             series={dActiveGroups.map(g=>({label:g.label,color:g.color,data:g.vals,target:g.target}))}
             targets={dGroupSel==='all'
               ? DECADE_GROUPS.map(g=>({value:g.target,label:`ขั้นต่ำ ${g.label}`,color:g.color}))
-              : dActiveGroups.flatMap(g=>[{value:g.target,label:'ขั้นต่ำ',color:'#e74c3c'},...(g.avg!=null?[{value:g.avg,label:'ค่าเฉลี่ย',color:'#5a8f3c'}]:[])])
+              : dActiveGroups.flatMap(g=>[{value:g.target,label:'ขั้นต่ำรง.',color:'#e74c3c'},{value:420,label:'มอก.',color:'#f59e0b'},...(g.avg!=null?[{value:g.avg,label:'ค่าเฉลี่ย',color:'#5a8f3c'}]:[])])
             }
             dangerBelow={dGroupSel==='all'?null:(dActiveGroups[0]&&dActiveGroups[0].target)}
             showValues
