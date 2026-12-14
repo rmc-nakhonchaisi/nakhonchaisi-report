@@ -6355,11 +6355,15 @@ window.__dataReady.then(data => {
     const [error,setError]=React.useState('');
     const [loading,setLoading]=React.useState(true);
     React.useEffect(()=>{
-      db.from('worktrack_users').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at').then(({data,error})=>{
-        const rows=(data||[]).filter(u=>u.active!==false);
-        if(rows.length===0) rows.push({id:'admin',name:'Admin',pin:'1234',role:'admin',permissions:{production:true,maintenance:true,raft:true}});
-        setUsers(rows);setLoading(false);
-      });
+      const fetchUsers=retry=>{
+        db.from('worktrack_users').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at').then(({data,error})=>{
+          if(error&&retry>0){setTimeout(()=>fetchUsers(retry-1),1200);return;}
+          const rows=(data||[]).filter(u=>u.active!==false);
+          if(rows.length===0) rows.push({id:'admin',name:'Admin',pin:'1234',role:'admin',permissions:{production:true,maintenance:true,raft:true}});
+          setUsers(rows);setLoading(false);
+        });
+      };
+      fetchUsers(2);
     },[]);
     const pressPin=d=>{
       if(error||pin.length>=4)return;
@@ -8590,8 +8594,9 @@ window.__dataReady.then(data => {
     const [showAdd,setShowAdd]=React.useState(false);
     const EMPTY_NU={name:'',pin:'',role:'editor',permissions:{production:true,maintenance:true,raft:true},tab_perms:{...DEFAULT_TAB_PERMS}};
     const [nu,setNu]=React.useState(EMPTY_NU);
-    const load=()=>{db.from('worktrack_users').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at').then(({data,error})=>{
+    const load=(retry=2)=>{db.from('worktrack_users').select('*').order('sort_order',{ascending:true,nullsFirst:false}).order('created_at').then(({data,error})=>{
       console.log('[UserMgmt] data',data,'error',error,'ids=',(data||[]).map(r=>r.id+'/'+r.name));
+      if(error&&retry>0){setTimeout(()=>load(retry-1),1200);return;}
       const rows=data||[];
       if(rows.length===0) rows.push({id:'admin',name:'Admin',pin:'1234',role:'admin',permissions:{production:true,maintenance:true,raft:true},tab_perms:{...DEFAULT_TAB_PERMS}});
       setUsers(rows);setLoading(false);
