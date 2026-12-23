@@ -2260,6 +2260,13 @@ window.__dataReady.then(data => {
               </React.Fragment>)}
 
 
+              {/* รวมเฉพาะส่วนโรงงาน (ผลิต+จัดส่ง) */}
+              <tr style={{background:'#d9d9d9',fontWeight:700}}>
+                <td className="ta-l strong" style={{position:'sticky',left:0,background:'#d9d9d9',zIndex:1,padding:'4px 8px'}}>ยอดรวมเสียหายเฉพาะส่วนโรงงาน (ผลิต+จัดส่ง)</td>
+                {cols.map((c,ci)=>{const v=groupAmt(DAMAGE_GROUPS[0],c)+groupAmt(DAMAGE_GROUPS[1],c),s=colSales(c);
+                  return <React.Fragment key={ci}>{tdNum(v,s,true,'#d9d9d9')}</React.Fragment>;})}
+              </tr>
+
               {/* รวมทั้งหมด */}
               <tr style={{background:'#fff2cc',borderTop:'2px solid #e6ac00'}}>
                 <td className="ta-l strong" style={{position:'sticky',left:0,background:'#fff2cc',zIndex:1,padding:'5px 8px',fontSize:'13px'}}>รวมเสาเข็มเสียหาย</td>
@@ -5730,6 +5737,12 @@ window.__dataReady.then(data => {
                   return <React.Fragment key={ci}>{tdNum(v,s,true,grp.bg)}</React.Fragment>;})}
               </tr>
             </React.Fragment>)}
+
+            <tr style={{background:'#d9d9d9',fontWeight:700}}>
+              <td className="ta-l strong" style={{position:'sticky',left:0,background:'#d9d9d9',zIndex:1,padding:'4px 8px'}}>ยอดรวมเสียหายเฉพาะส่วนโรงงาน (ผลิต+จัดส่ง)</td>
+              {cols.map((c,ci)=>{const v=groupAmt(DAMAGE_GROUPS[0],c)+groupAmt(DAMAGE_GROUPS[1],c),s=colSales(c);
+                return <React.Fragment key={ci}>{tdNum(v,s,true,'#d9d9d9')}</React.Fragment>;})}
+            </tr>
 
             <tr style={{background:'#fff2cc',borderTop:'2px solid #e6ac00'}}>
               <td className="ta-l strong" style={{position:'sticky',left:0,background:'#fff2cc',zIndex:1,padding:'5px 8px',fontSize:'13px'}}>รวมเสาเข็มเสียหาย</td>
