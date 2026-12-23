@@ -5353,7 +5353,7 @@ window.__dataReady.then(data => {
   }
 
   const MEETING_DAMAGE_GROUPS = [
-    { key:'produce', label:'เสียจากการผลิต', note:'(เสาเสียในสต็อค / ผู้รับเหมา / สั่งผลิตผิด-ส่งผิด / เสาเข็มหัวแตก / เสาเข็ม Fail ฯลฯ)', bg:'#c9daf8', hd:'#1c4587',
+    { key:'produce', label:'เสียจากการผลิต', bg:'#c9daf8', hd:'#1c4587',
       rows:[
         { label:'เสาเสียในสต็อค',                fn: c=> /เสียในสต็อค/i.test(c||'') },
         { label:'ผู้รับเหมา',                     fn: c=> /รับเหมา/i.test(c||'') },
@@ -5455,7 +5455,6 @@ window.__dataReady.then(data => {
           </tr>
 
           {MEETING_DAMAGE_GROUPS.map(grp=><React.Fragment key={grp.key}>
-            <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0}}>{grp.label}{grp.note&&<span style={{fontWeight:400,opacity:.85,marginLeft:8}}>{grp.note}</span>}</td></tr>
             {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
               <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':grp.bg+'55',zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
               {cols.map((c,ci)=>{const v=colAmt(row.fn,c),s=colSales(c);
