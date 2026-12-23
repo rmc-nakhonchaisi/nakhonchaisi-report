@@ -5352,6 +5352,140 @@ window.__dataReady.then(data => {
     </div>;
   }
 
+  const MEETING_DAMAGE_GROUPS = [
+    { key:'produce', label:'เสียจากการผลิต', bg:'#c9daf8', hd:'#1c4587',
+      rows:[
+        { label:'เสาเสียในสต็อค',                fn: c=> /เสียในสต็อค/i.test(c||'') },
+        { label:'ผู้รับเหมา',                     fn: c=> /รับเหมา/i.test(c||'') },
+        { label:'สั่งผลิตผิด/ส่งผิด/ปรับปรุง',     fn: c=> /สั่งผลิตผิด|ส่งผิด|ปรับปรุง/i.test(c||'') },
+        { label:'เสาเข็มหายจากนับสต็อค',          fn: c=> /หายจากนับสต็อค/i.test(c||'') },
+        { label:'เสาเข็มหัวแตก',                  fn: c=> /หัวแตก|โค้งงอ/i.test(c||'') },
+        { label:'เสาเข็ม Fail',                   fn: c=> /fail/i.test(c||'') },
+        { label:'อื่นๆ',                          fn: c=> /^อื่น/i.test(c||'')||/ผนังรั้ว|เสาหกเหลี่ยม|แผ่นพื้น/i.test(c||'') },
+      ]},
+    { key:'ship', label:'เสียจากการจัดส่ง', bg:'#fce5cd', hd:'#783f04',
+      rows:[
+        { label:'พนักงานบริษัท',                  fn: c=> /คนรถ/i.test(c||'') },
+        { label:'เสาร้าวในกอง/ขนส่ง/ปีกแตก',       fn: c=> /ร้าว|ปีกแตก/i.test(c||'') },
+      ]},
+    { key:'drive', label:'เสียจากการตอก', bg:'#d9ead3', hd:'#274e13',
+      rows:[
+        { label:'ปั้นจั่นลากหัก/ชน',               fn: c=> /ปั้นจั่น|ลากหัก/i.test(c||'') },
+        { label:'ตอกเอียง/เทสต์ไม่ผ่าน/ผิดหมุด',   fn: c=> /เอียง|เทสต์|หมุด/i.test(c||'') },
+        { label:'เสาเข็มบริษัทอื่น',               fn: c=> /บริษัทอื่น/i.test(c||'') },
+        { label:'ตอกสไลด์',                       fn: c=> /สไลด์/i.test(c||'') },
+      ]},
+  ];
+
+  function MeetingDamageSummary(){
+    const rawItems = (D.damageItems || []).map(r => (r.cause&&r.cause.indexOf('ฉลาด')>=0) ? {...r, cause:'ผนังรั้ว', customer_name:'คุณฉลาด'} : r);
+    const sales  = D.damageSales || {};
+    const salesX = D.damageSalesX || {};
+    const notReturnOk = r => !/รับคืนสินค้าใช้ได้/i.test(r.cause||'');
+    const allValid = rawItems.filter(notReturnOk);
+    const availYears = [...new Set(allValid.map(r=>r.year))].sort((a,b)=>a-b);
+    const curYear = availYears[availYears.length-1];
+    if(!curYear) return null;
+    const prevYear = curYear-1;
+
+    const allItemsCur  = allValid.filter(r=>r.year===curYear);
+    const allItemsPrev = allValid.filter(r=>r.year===prevYear);
+    const monthsInYear = [...new Set(allItemsCur.map(r=>r.month))].sort((a,b)=>a-b);
+    const monthKeysCur  = monthsInYear.map(m=>`${curYear}-${m}`);
+    const monthKeysPrev = [...new Set(allItemsPrev.map(r=>r.month))].sort((a,b)=>a-b).map(m=>`${prevYear}-${m}`);
+
+    const cols = [
+      {type:'prevYear', year:prevYear, label:`รวมปี ${prevYear}`},
+      {type:'year', year:curYear, label:`รวมปี ${curYear}`},
+      ...monthsInYear.map(m=>({type:'month', key:`${curYear}-${m}`, year:curYear, month:m, label:`${MONTHS_TH_SHORT[m-1]}-${String(curYear).slice(-2)}`})),
+    ];
+
+    const colSales = col => {
+      if(col.type==='year')     return monthKeysCur.reduce((a,k)=>a+(sales[k]||0),0);
+      if(col.type==='prevYear') return monthKeysPrev.reduce((a,k)=>a+(sales[k]||0),0);
+      return sales[col.key]||0;
+    };
+    const colAmt = (matchFn, col) => {
+      if(col.type==='year')     return allItemsCur.filter(r=>matchFn(r.cause)).reduce((a,r)=>a+(r.amount||0),0);
+      if(col.type==='prevYear') return allItemsPrev.filter(r=>matchFn(r.cause)).reduce((a,r)=>a+(r.amount||0),0);
+      const[y,m]=col.key.split('-').map(Number);
+      return allValid.filter(r=>r.year===y&&r.month===m&&matchFn(r.cause)).reduce((a,r)=>a+(r.amount||0),0);
+    };
+    const groupAmt = (grp, col) => grp.rows.reduce((a,row)=>a+colAmt(row.fn,col),0);
+    const factoryGroups = MEETING_DAMAGE_GROUPS.filter(g=>g.key==='produce'||g.key==='ship');
+    const factoryAmt = col => factoryGroups.reduce((a,g)=>a+groupAmt(g,col),0);
+    const totalAmt = col => MEETING_DAMAGE_GROUPS.reduce((a,g)=>a+groupAmt(g,col),0);
+
+    const tdNum = (v,sale,bold,bg) => {
+      const pct = sale>0?(v/sale*100).toFixed(2)+'%':'–';
+      return <>
+        <td style={{textAlign:'right',fontFamily:'var(--num)',fontSize:'12px',fontWeight:bold?700:400,background:bg||'',padding:'3px 6px',whiteSpace:'nowrap'}}>
+          {v?Number(v).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}):'–'}
+        </td>
+        <td style={{textAlign:'right',fontFamily:'var(--num)',fontSize:'11px',color:'var(--muted-text)',background:bg||'',padding:'3px 4px',whiteSpace:'nowrap'}}>
+          {sale>0&&v>0?pct:''}
+        </td>
+      </>;
+    };
+
+    return <ChartCard title="ตารางสรุปความเสียหายรายเดือน" subtitle="มูลค่า (บาท) และ % เทียบยอดขาย" span="full">
+      <div className="table-wrap" style={{overflowX:'auto'}}>
+      <table className="dt" style={{fontSize:'12px',minWidth:'800px',borderCollapse:'collapse'}}>
+        <thead>
+          <tr style={{background:'#f5f5f5'}}>
+            <th className="ta-l" style={{minWidth:'180px',position:'sticky',left:0,background:'#f5f5f5',zIndex:2}}>รายการ</th>
+            {cols.map((c,i)=><th key={i} colSpan={2} style={{textAlign:'center',
+              background:c.type==='year'?'#d9ead3':c.type==='prevYear'?'#fce5cd':'#f5f5f5',
+              color:c.type==='prevYear'?'#b45f06':'inherit',
+              borderLeft:'1px solid #ddd',minWidth:'100px'}}>{c.label}</th>)}
+          </tr>
+          <tr style={{background:'#fafafa',fontSize:'10px',color:'var(--muted-text)'}}>
+            <th style={{position:'sticky',left:0,background:'#fafafa',zIndex:2}}></th>
+            {cols.map((c,i)=><React.Fragment key={i}><th style={{textAlign:'right',borderLeft:'1px solid #ddd'}}>บาท</th><th style={{textAlign:'right'}}>%</th></React.Fragment>)}
+          </tr>
+        </thead>
+        <tbody>
+          <tr style={{background:'#e6f4ea'}}>
+            <td className="ta-l strong" style={{position:'sticky',left:0,background:'#e6f4ea',zIndex:1,padding:'4px 8px'}}>ยอดขายเสาเข็ม</td>
+            {cols.map((c,i)=>{const s=colSales(c);return <React.Fragment key={i}>
+              <td colSpan={2} style={{textAlign:'right',fontFamily:'var(--num)',fontSize:'12px',fontWeight:700,borderLeft:'1px solid #ddd',padding:'3px 6px',background:'#e6f4ea'}}>
+                {s?Number(s).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}):'–'}
+              </td>
+            </React.Fragment>;})}
+          </tr>
+
+          {MEETING_DAMAGE_GROUPS.map(grp=><React.Fragment key={grp.key}>
+            <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0}}>{grp.label}</td></tr>
+            {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
+              <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':grp.bg+'55',zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
+              {cols.map((c,ci)=>{const v=colAmt(row.fn,c),s=colSales(c);
+                return <React.Fragment key={ci}>{tdNum(v,s,false,ri%2===0?'':grp.bg+'33')}</React.Fragment>;})}
+            </tr>)}
+            <tr style={{background:grp.bg,fontWeight:700}}>
+              <td className="ta-l strong" style={{position:'sticky',left:0,background:grp.bg,zIndex:1,padding:'4px 8px',color:grp.hd}}>รวม{grp.label}</td>
+              {cols.map((c,ci)=>{const v=groupAmt(grp,c),s=colSales(c);
+                return <React.Fragment key={ci}>{tdNum(v,s,true,grp.bg)}</React.Fragment>;})}
+            </tr>
+          </React.Fragment>)}
+
+          <tr style={{background:'#d9d9d9',borderTop:'2px solid #999'}}>
+            <td className="ta-l strong" style={{position:'sticky',left:0,background:'#d9d9d9',zIndex:1,padding:'5px 8px',fontSize:'13px'}}>ยอดรวมเสียหายเฉพาะส่วนโรงงาน (ผลิต+จัดส่ง)</td>
+            {cols.map((c,ci)=>{const v=factoryAmt(c),s=colSales(c);
+              return <React.Fragment key={ci}>{tdNum(v,s,true,'#d9d9d9')}</React.Fragment>;})}
+          </tr>
+          <tr style={{background:'#434343'}}>
+            <td className="ta-l strong" style={{position:'sticky',left:0,background:'#434343',color:'#fff',zIndex:1,padding:'6px 8px',fontSize:'13.5px'}}>ยอดรวมเสียหายทั้งหมด</td>
+            {cols.map((c,ci)=>{const v=totalAmt(c),s=colSales(c),pct=s>0?(v/s*100).toFixed(2)+'%':'–';
+              return <React.Fragment key={ci}>
+                <td style={{textAlign:'right',fontFamily:'var(--num)',fontSize:'13px',fontWeight:700,color:'#fff',padding:'3px 6px',whiteSpace:'nowrap'}}>{v?Number(v).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}):'–'}</td>
+                <td style={{textAlign:'right',fontFamily:'var(--num)',fontSize:'12px',color:'#d1d5db',padding:'3px 4px',whiteSpace:'nowrap'}}>{s>0&&v>0?pct:''}</td>
+              </React.Fragment>;})}
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </ChartCard>;
+  }
   function HeadOfficeMeetingTab(){
     const THAI_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
     const THAI_M_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -5570,6 +5704,7 @@ window.__dataReady.then(data => {
           </table>
         </div>
       </ChartCard>
+      <MeetingDamageSummary/>
       <DamageMonthlySnapshot/>
     </div>;
   }
