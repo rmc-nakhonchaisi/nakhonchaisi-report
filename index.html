@@ -2251,7 +2251,7 @@ window.__dataReady.then(data => {
                   </React.Fragment>;})}
                 </tr>}
                 {/* header กลุ่ม */}
-                <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>{grp.label}</td></tr>
+                <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,padding:0}}><div style={{position:'sticky',left:0,width:'fit-content',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px'}}>{grp.label}</div></td></tr>
                 {/* แถวรายการ */}
                 {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
                   <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':blendOpaque(grp.bg,'55'),zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
@@ -2282,7 +2282,7 @@ window.__dataReady.then(data => {
               </tr>
 
               {/* ความเสียหายตามผลิตภัณฑ์ */}
-              <tr><td colSpan={1+cols.length*2} style={{background:'#674ea7',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>ความเสียหายตามผลิตภัณฑ์</td></tr>
+              <tr><td colSpan={1+cols.length*2} style={{background:'#674ea7',padding:0}}><div style={{position:'sticky',left:0,width:'fit-content',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px'}}>ความเสียหายตามผลิตภัณฑ์</div></td></tr>
               {[{label:'แผ่นพื้น',re:/แผ่นพื้น/i,f:'slab'},{label:'เสาหกเหลี่ยม',re:/หกเหลี่ยม/i,f:'hex'},{label:'ผนังรั้ว',re:/รั้ว/i,f:'fence'}].map((rw,ri)=><React.Fragment key={rw.f}>
                 <tr style={{background:'#e6f4ea'}}>
                   <td className="ta-l strong" style={{position:'sticky',left:0,background:'#e6f4ea',zIndex:1,padding:'4px 8px'}}>ยอดขาย{rw.label}</td>
@@ -5732,7 +5732,7 @@ window.__dataReady.then(data => {
             </tr>
 
             {DAMAGE_GROUPS.map(grp=><React.Fragment key={grp.key}>
-              <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>{grp.label}</td></tr>
+              <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,padding:0}}><div style={{position:'sticky',left:0,width:'fit-content',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px'}}>{grp.label}</div></td></tr>
               {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
                 <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':blendOpaque(grp.bg,'55'),zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
                 {cols.map((c,ci)=>{const v=colAmt(row.fn,c),s=colSales(c),its=colItems(row.fn,c);
@@ -5757,7 +5757,7 @@ window.__dataReady.then(data => {
                 return <React.Fragment key={ci}>{tdNum(v,s,true,'#fff2cc')}</React.Fragment>;})}
             </tr>
 
-            <tr><td colSpan={1+cols.length*2} style={{background:'#674ea7',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>ความเสียหายตามผลิตภัณฑ์</td></tr>
+            <tr><td colSpan={1+cols.length*2} style={{background:'#674ea7',padding:0}}><div style={{position:'sticky',left:0,width:'fit-content',color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px'}}>ความเสียหายตามผลิตภัณฑ์</div></td></tr>
             {[{label:'แผ่นพื้น',re:/แผ่นพื้น/i,f:'slab'},{label:'เสาหกเหลี่ยม',re:/หกเหลี่ยม/i,f:'hex'},{label:'ผนังรั้ว',re:/รั้ว/i,f:'fence'}].map((rw,ri)=><React.Fragment key={rw.f}>
               <tr style={{background:'#e6f4ea'}}>
                 <td className="ta-l strong" style={{position:'sticky',left:0,background:'#e6f4ea',zIndex:1,padding:'4px 8px'}}>ยอดขาย{rw.label}</td>
