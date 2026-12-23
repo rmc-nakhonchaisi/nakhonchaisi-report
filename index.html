@@ -1019,7 +1019,7 @@ window.__dataReady.then(data => {
 
   // กลุ่มสาเหตุความเสียหาย สำหรับ ตารางสรุป
   const DAMAGE_GROUPS = [
-    { key:'site', label:'เสาเข็มบกพร่อง (หน้างาน)', bg:'#dae8fc', hd:'#1155cc',
+    { key:'site', label:'เสียหายจากการผลิต', bg:'#dae8fc', hd:'#1155cc',
       rows:[
         { label:'เสาเข็ม Fail',              fn: c=> /fail/i.test(c||'') },
         { label:'ตอกสไลด์',                  fn: c=> /สไลด์/i.test(c||'') },
@@ -2244,7 +2244,7 @@ window.__dataReady.then(data => {
                   </React.Fragment>;})}
                 </tr>}
                 {/* header กลุ่ม */}
-                <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0}}>{grp.label}</td></tr>
+                <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>{grp.label}</td></tr>
                 {/* แถวรายการ */}
                 {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
                   <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':grp.bg+'55',zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
@@ -5718,7 +5718,7 @@ window.__dataReady.then(data => {
             </tr>
 
             {DAMAGE_GROUPS.map(grp=><React.Fragment key={grp.key}>
-              <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0}}>{grp.label}</td></tr>
+              <tr><td colSpan={1+cols.length*2} style={{background:grp.hd,color:'#fff',fontWeight:700,fontSize:'11px',padding:'3px 8px',position:'sticky',left:0,textAlign:'left'}}>{grp.label}</td></tr>
               {grp.rows.map((row,ri)=><tr key={ri} style={{background: ri%2===0?'#fff':grp.bg+'55'}}>
                 <td className="ta-l" style={{position:'sticky',left:0,background:ri%2===0?'#fff':grp.bg+'55',zIndex:1,padding:'3px 8px 3px 20px'}}>{row.label}</td>
                 {cols.map((c,ci)=>{const v=colAmt(row.fn,c),s=colSales(c),its=colItems(row.fn,c);
